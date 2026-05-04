@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rental Property Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf7f2;
+    --warm: #f0ebe0;
+    --ink: #1a1612;
+    --ink2: #2e2822;
+    --muted: #8a7f72;
+    --gold: #c9922a;
+    --gold-light: #e8b94a;
+    --terracotta: #c0583a;
+    --sage: #4a7c6f;
+    --sage-light: #6aaa99;
+    --border: #ddd5c4;
+    --shadow: rgba(26,22,18,0.08);
+    --blue: #4a6fa8;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* Subtle noise */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* TOP STRIPE */
+  .top-stripe {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 9px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .top-stripe-right { display: flex; gap: 28px; color: rgba(250,247,242,0.4); }
+  .top-stripe-right span { color: var(--gold-light); }
+
+  /* HEADER */
+  header {
+    padding: 52px 48px 36px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 24px;
+    animation: riseIn 0.7s ease both;
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  header h1 em { font-style: italic; color: var(--gold); }
+
+  .header-right { text-align: right; }
+
+  .period-label { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+  .period-value { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--sage);
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+
+  .dot { width: 6px; height: 6px; background: var(--gold-light); border-radius: 50%; animation: blink 2s ease infinite; }
+
+  /* MAIN */
+  main { padding: 36px 48px 60px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* HERO METRICS */
+  .hero-strip {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr 1fr 1fr;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 6px 32px var(--shadow);
+    animation: riseIn 0.6s ease 0.05s both;
+  }
+
+  .hm {
+    padding: 32px 28px;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+
+  .hm:last-child { border-right: none; }
+  .hm:hover { background: var(--warm); }
+  .hm.dark { background: var(--ink); }
+  .hm.dark:hover { background: var(--ink2); }
+
+  .hm-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .hm.dark .hm-label { color: rgba(250,247,242,0.45); }
+
+  .hm-value {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 2.2vw, 2.2rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .hm.dark .hm-value { color: var(--gold-light); }
+
+  .hm-sub { margin-top: 8px; font-size: 0.7rem; color: var(--muted); }
+  .hm-sub b { color: var(--sage); }
+  .hm-sub.warn b { color: var(--terracotta); }
+  .hm.dark .hm-sub { color: rgba(250,247,242,0.3); }
+
+  .hm-deco { position: absolute; bottom: -8px; right: -4px; font-size: 4.5rem; opacity: 0.05; line-height: 1; }
+
+  /* SECTION HEADER */
+  .sh { display: flex; align-items: center; gap: 14px; }
+  .sh-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
+  .sh-rule { flex: 1; height: 1px; background: var(--border); }
+  .sh-sub { font-size: 0.67rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+
+  /* GRID */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* PANEL */
+  .panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 26px;
+    box-shadow: 0 2px 14px var(--shadow);
+    animation: riseIn 0.6s ease 0.15s both;
+  }
+
+  .panel-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* BAR CHART */
+  .bar-list { display: flex; flex-direction: column; gap: 20px; }
+
+  .bar-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  .bar-name { font-size: 0.82rem; font-weight: 500; }
+  .bar-amount { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+  .bar-track { height: 10px; background: var(--warm); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; width: 0; transition: width 1.4s cubic-bezier(0.22,1,0.36,1); }
+  .bar-pct { margin-top: 4px; font-size: 0.64rem; color: var(--muted); }
+
+  /* COLLECTION PANEL */
+  .collection-layout { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+
+  .big-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--sage);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .big-num sub { font-size: 1.8rem; vertical-align: baseline; color: var(--sage-light); }
+
+  .detail-list { display: flex; flex-direction: column; }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+  }
+
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .k { color: var(--muted); }
+  .detail-row .v { font-weight: 600; }
+  .detail-row .v.g { color: var(--sage); }
+  .detail-row .v.r { color: var(--terracotta); }
+  .detail-row .v.o { color: var(--gold); }
+
+  /* DONUT */
+  .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+
+  .donut-ring { position: relative; width: 180px; height: 180px; }
+  .donut-ring svg { transform: rotate(-90deg); }
+  .donut-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+
+  .donut-center-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 900; color: var(--ink); line-height: 1.2;
+  }
+
+  .donut-center-lbl { font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+
+  .donut-legend { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+
+  .dleg-row { display: flex; align-items: center; gap: 9px; font-size: 0.74rem; }
+  .dleg-sw { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+  .dleg-name { flex: 1; color: var(--ink); }
+  .dleg-val { color: var(--muted); font-weight: 600; font-size: 0.7rem; }
+
+  /* SHORTFALL BANNER */
+  .shortfall {
+    display: flex; align-items: center; gap: 20px;
+    background: #fffbf5;
+    border: 1px solid #e8c89a;
+    border-left: 4px solid var(--gold);
+    border-radius: 4px;
+    padding: 22px 26px;
+    animation: riseIn 0.6s ease 0.35s both;
+  }
+
+  .shortfall-icon { font-size: 2rem; flex-shrink: 0; }
+
+  .shortfall-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700; margin-bottom: 4px;
+  }
+
+  .shortfall-body p { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+  .shortfall-body p b { color: var(--terracotta); }
+
+  .shortfall-amt { margin-left: auto; text-align: right; flex-shrink: 0; }
+  .shortfall-amt .num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--gold); }
+  .shortfall-amt .lbl { font-size: 0.63rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 2px; }
+
+  /* CARETAKER DARK CARD */
+  .ct-card {
+    background: var(--ink);
+    border-radius: 4px;
+    padding: 30px;
+    color: var(--cream);
+    position: relative;
+    overflow: hidden;
+    animation: riseIn 0.6s ease 0.4s both;
+  }
+
+  .ct-card::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,146,42,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .ct-eyebrow { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(250,247,242,0.35); margin-bottom: 4px; }
+
+  .ct-heading { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--gold-light); margin-bottom: 24px; }
+
+  .ct-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+
+  .ct-item {
+    padding: 20px;
+    border: 1px solid rgba(250,247,242,0.08);
+    border-radius: 4px;
+    background: rgba(250,247,242,0.03);
+    transition: background 0.2s;
+  }
+
+  .ct-item:hover { background: rgba(250,247,242,0.07); }
+
+  .ct-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--gold-light); margin-bottom: 2px; }
+  .ct-role { font-size: 0.63rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(250,247,242,0.3); margin-bottom: 16px; }
+
+  .ct-row { display: flex; justify-content: space-between; font-size: 0.73rem; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(250,247,242,0.06); }
+  .ct-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .ct-row .k { color: rgba(250,247,242,0.38); }
+  .ct-row .v { font-weight: 600; color: var(--cream); }
+  .ct-row.hi .v { color: var(--gold-light); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 20px 48px;
+    border-top: 1px solid var(--border);
+    font-size: 0.67rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes blink {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  @media (max-width: 960px) {
+    .hero-strip { grid-template-columns: 1fr 1fr; }
+    .hm { border-bottom: 1px solid var(--border); }
+    .g2, .g3 { grid-template-columns: 1fr; }
+    header { grid-template-columns: 1fr; }
+    .collection-layout { grid-template-columns: 1fr; }
+    main, header, .top-stripe { padding-left: 20px; padding-right: 20px; }
+    .big-num { font-size: 3.5rem; }
+    .shortfall { flex-wrap: wrap; }
+    .shortfall-amt { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-stripe">
+  <div>Rental Property Analytics</div>
+  <div class="top-stripe-right">
+    <div>Property: <span>Qwetu</span></div>
+    <div>Period: <span>April 2026</span></div>
+    <div>Tenants: <span>17</span></div>
+  </div>
+</div>
+
+<header>
+  <div>
+    <div class="eyebrow">Property Management · Nairobi</div>
+    <h1>Rent <em>Collection</em><br>Dashboard</h1>
+  </div>
+  <div class="header-right">
+    <div class="period-label">Reporting Period</div>
+    <div class="period-value">April 2026</div>
+    <div class="live-pill"><div class="dot"></div>Live Data</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO STRIP -->
+  <div class="hero-strip">
+    <div class="hm dark">
+      <div class="hm-label">Total Monthly Rent Collected</div>
+      <div class="hm-value">KES 575,000</div>
+      <div class="hm-sub">17 tenants &middot; April 2026</div>
+      <div class="hm-deco">💰</div>
+    </div>
+    <div class="hm">
+      <div class="hm-label">Balance Owed</div>
+      <div class="hm-value" style="color:var(--terracotta)">KES 47,500</div>
+      <div class="hm-sub warn"><b>Outstanding</b> arrears</div>
+      <div class="hm-deco">⚠</div>
+    </div>
+    <div class="hm">
+      <div class="hm-label">Expected (All Cleared)</div>
+      <div class="hm-value" style="color:var(--sage)">KES 575,000</div>
+      <div class="hm-sub"><b>100%</b> target</div>
+      <div class="hm-deco">🎯</div>
+    </div>
+    <div class="hm">
+      <div class="hm-label">Caretaker Commission</div>
+      <div class="hm-value" style="color:var(--gold)">KES 57,500</div>
+      <div class="hm-sub"><b>10%</b> of rent managed</div>
+      <div class="hm-deco">🤝</div>
+    </div>
+  </div>
+
+  <!-- SHORTFALL BANNER -->
+  <div class="shortfall">
+    <div class="shortfall-icon">📊</div>
+    <div class="shortfall-body">
+      <h3>Shortfall vs Full Collection</h3>
+      <p>If all 17 tenants had fully cleared their rent, you would have collected an additional <b>KES 26,500</b>. The net outstanding balance currently stands at KES 26,500.</p>
+    </div>
+    <div class="shortfall-amt">
+      <div class="num">KES 26,500</div>
+      <div class="lbl">Net Shortfall</div>
+    </div>
+  </div>
+
+  <!-- COLLECTION OVERVIEW -->
+  <div class="sh">
+    <div class="sh-title">Collection Overview</div>
+    <div class="sh-rule"></div>
+    <div class="sh-sub">Financial Health</div>
+  </div>
+
+  <div class="g2">
+    <!-- Collection Rate Panel -->
+    <div class="panel">
+      <div class="panel-label">Collection Rate · April 2026</div>
+      <div class="collection-layout">
+        <div>
+          <div class="big-num" id="bigRate">—</div>
+          <div style="font-size:0.68rem;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:0.1em">Collected</div>
+        </div>
+        <div class="detail-list">
+          <div class="detail-row"><span class="k">Rent Collected</span><span class="v g">KES 575,000</span></div>
+          <div class="detail-row"><span class="k">Balance Owed</span><span class="v r">KES 47,500</span></div>
+          <div class="detail-row"><span class="k">Expected Total</span><span class="v">KES 575,000</span></div>
+          <div class="detail-row"><span class="k">Net Balance</span><span class="v o">KES 26,500</span></div>
+          <div class="detail-row"><span class="k">Total Tenants</span><span class="v">17</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue by Apt Type donut -->
+    <div class="panel">
+      <div class="panel-label">Revenue · By Apartment Type</div>
+      <div class="donut-wrap">
+        <div class="donut-ring">
+          <svg width="180" height="180" viewBox="0 0 180 180" id="donutSvg">
+            <circle cx="90" cy="90" r="70" fill="none" stroke="var(--warm)" stroke-width="22"/>
+          </svg>
+          <div class="donut-center">
+            <div class="donut-center-num">KES<br>575K</div>
+            <div class="donut-center-lbl">Total</div>
+          </div>
+        </div>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVENUE BREAKDOWN -->
+  <div class="sh">
+    <div class="sh-title">Revenue Breakdown</div>
+    <div class="sh-rule"></div>
+    <div class="sh-sub">By Type &amp; Manager</div>
+  </div>
+
+  <div class="g2">
+    <div class="panel">
+      <div class="panel-label">Revenue · Apartment Type</div>
+      <div class="bar-list" id="aptBars"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-label">Rent Managed · Per Caretaker</div>
+      <div class="bar-list" id="ctBars"></div>
+    </div>
+  </div>
+
+  <!-- CARETAKER COMMISSION -->
+  <div class="sh">
+    <div class="sh-title">Caretaker Commission</div>
+    <div class="sh-rule"></div>
+    <div class="sh-sub">10% Rate Applied</div>
+  </div>
+
+  <div class="ct-card">
+    <div class="ct-eyebrow">Staff Compensation</div>
+    <div class="ct-heading">Commission Summary</div>
+    <div class="ct-grid" id="ctGrid"></div>
+  </div>
+
+</main>
+
+<footer>
+  Generated automatically &middot; Rental Property Management System &middot; April 2026 &middot; Nairobi, Kenya
+</footer>
+
+<script>
+// ═══════════════════════════════
+// REAL DATA FROM YOUR CSV
+// ═══════════════════════════════
+const D = {
+  totalRecords: 17,
+  totalRentCollected: 575000,
+  totalBalanceOwed: 47500,
+  totalNetBalance: 26500,
+  expectedTotal: 575000,
+  revenuePerApartmentType: {
+    "2 Bed 2 Bath": 215000,
+    "3 Bed 3 Bath": 135000,
+    "2 Bed 1 Bath": 125000,
+    "1 Bed 1 Bath": 100000
+  },
+  rentPerCaretaker: {
+    "Linet": 575000
+  },
+  caretakerCommission: {
+    "Linet": { totalRentManaged: 575000, commission: 57500 }
+  }
+};
+
+function fmt(n) { return 'KES ' + Math.abs(Math.round(n)).toLocaleString(); }
+
+// Collection Rate
+const rate = Math.round(((D.totalRentCollected - D.totalBalanceOwed) / D.expectedTotal) * 100);
+document.getElementById('bigRate').innerHTML = rate + '<sub>%</sub>';
+
+// ── Apartment Type Bars ──
+const aptColors = ['#c9922a','#4a7c6f','#c0583a','#4a6fa8'];
+const aptMax = Math.max(...Object.values(D.revenuePerApartmentType));
+const aptEl = document.getElementById('aptBars');
+
+Object.entries(D.revenuePerApartmentType).forEach(([name, val], i) => {
+  const pct = (val / aptMax) * 100;
+  const share = Math.round((val / D.totalRentCollected) * 100);
+  const color = aptColors[i % aptColors.length];
+  const el = document.createElement('div');
+  el.innerHTML = `
+    <div class="bar-meta">
+      <div class="bar-name">${name}</div>
+      <div class="bar-amount">${fmt(val)}</div>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" data-w="${pct}" style="background:${color}"></div>
+    </div>
+    <div class="bar-pct">${share}% of total revenue</div>
+  `;
+  aptEl.appendChild(el);
+});
+
+// ── Caretaker Bars ──
+const ctColors = ['#4a7c6f','#c9922a','#4a6fa8','#c0583a'];
+const ctMax = Math.max(...Object.values(D.rentPerCaretaker));
+const ctEl = document.getElementById('ctBars');
+
+Object.entries(D.rentPerCaretaker).forEach(([name, val], i) => {
+  const pct = (val / ctMax) * 100;
+  const commission = val * 0.1;
+  const color = ctColors[i % ctColors.length];
+  const el = document.createElement('div');
+  el.innerHTML = `
+    <div class="bar-meta">
+      <div class="bar-name">${name}</div>
+      <div class="bar-amount">${fmt(val)}</div>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" data-w="${pct}" style="background:${color}"></div>
+    </div>
+    <div class="bar-pct">Commission: ${fmt(commission)}</div>
+  `;
+  ctEl.appendChild(el);
+});
+
+// Animate all bars
+setTimeout(() => {
+  document.querySelectorAll('.bar-fill').forEach(el => {
+    el.style.width = el.dataset.w + '%';
+  });
+}, 350);
+
+// ── Donut Chart ──
+const svg = document.getElementById('donutSvg');
+const legend = document.getElementById('donutLegend');
+const dColors = ['#c9922a','#4a7c6f','#c0583a','#4a6fa8'];
+const total = Object.values(D.revenuePerApartmentType).reduce((s,v)=>s+v,0);
+const r = 70, cx = 90, cy = 90, circ = 2 * Math.PI * r;
+let off = 0;
+
+Object.entries(D.revenuePerApartmentType).forEach(([name, val], i) => {
+  const pct = val / total;
+  const dash = pct * circ;
+  const color = dColors[i % dColors.length];
+
+  const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
+  c.setAttribute('fill','none'); c.setAttribute('stroke', color); c.setAttribute('stroke-width','22');
+  c.setAttribute('stroke-dasharray', `${dash} ${circ - dash}`);
+  c.setAttribute('stroke-dashoffset', circ * 0.25 - off);
+  svg.appendChild(c);
+  off += dash;
+
+  const row = document.createElement('div');
+  row.className = 'dleg-row';
+  row.innerHTML = `
+    <div class="dleg-sw" style="background:${color}"></div>
+    <div class="dleg-name">${name}</div>
+    <div class="dleg-val">${fmt(val)} <span style="color:#ccc;font-weight:400">${Math.round(pct*100)}%</span></div>
+  `;
+  legend.appendChild(row);
+});
+
+// ── Caretaker Commission Grid ──
+const grid = document.getElementById('ctGrid');
+Object.entries(D.caretakerCommission).forEach(([name, info]) => {
+  const tenants = D.rentPerCaretaker[name] === D.totalRentCollected ? D.totalRecords : '—';
+  const card = document.createElement('div');
+  card.className = 'ct-item';
+  card.innerHTML = `
+    <div class="ct-name">${name}</div>
+    <div class="ct-role">Property Caretaker</div>
+    <div class="ct-row"><span class="k">Rent Managed</span><span class="v">${fmt(info.totalRentManaged)}</span></div>
+    <div class="ct-row"><span class="k">Tenants Managed</span><span class="v">${tenants}</span></div>
+    <div class="ct-row hi"><span class="k">Commission (10%)</span><span class="v">${fmt(info.commission)}</span></div>
+  `;
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
